@@ -1,0 +1,704 @@
+# WYPE - How It Used to Work
+
+## Overview
+
+WYPE (Watermark Removal) was a service that removed watermarks from Sora 2 videos by leveraging a free CDN-based method. The system was completely independent and didn't require third-party API subscriptions.
+
+---
+
+## System Architecture
+
+### High-Level Flow
+
+```
+User Input (Sora URL)
+    ↓
+Frontend (React/tRPC)
+    ↓
+Backend API (routers.ts)
+    ↓
+Job Queue (BullMQ + Redis)
+    ↓
+Worker Process (worker.ts)
+    ↓
+Free CDN API (sora-free-api.ts)
+    ↓
+Direct CDN URLs (dyysy.com)
+    ↓
+Database Update (PostgreSQL)
+    ↓
+Frontend Auto-Refresh
+    ↓
+User Downloads Clean Video
+```
+
+---
+
+## Detailed Component Breakdown
+
+### 1. Frontend Components
+
+#### **NewJob.tsx** - Job Creation Page
+- **Route**: `/tools/wype/new`
+- **Purpose**: Main entry point for creating watermark removal jobs
+- **Key Features**:
+  - URL validation (must be `https://sora.chatgpt.com/p/s_...`)
+  - Credit balance check (1 credit required for non-subscribers)
+  - Subscription check (FREE for active subscribers)
+  - Form submission via tRPC mutation
+
+**User Flow**:
+1. User pastes Sora video URL
+2. System checks credits/subscription
+3. User clicks "Remove Watermark"
+4. tRPC mutation `jobs.create` is called
+5. User redirected to job detail page
+
+---
+
+#### **DashboardNew.tsx** - Main Dashboard
+- **Route**: `/tools/wype`
+- **Purpose**: View all jobs and their status
+- **Key Features**:
+  - Auto-refresh every 3-10 seconds
+  - Video preview player
+  - Download buttons
+  - Upscaling options (1080p/4K)
+  - Expandable job history
+
+**Data Fetching**:
+```typescript
+const { data: jobs, refetch: refetchJobs } = trpc.jobs.list.useQuery();
+
+// Auto-refresh logic
+useEffect(() => {
+  const hasActiveJobs = jobs?.some(
+    (job) => job.status === "processing" || job.status === "queued"
+  );
+  
+  const interval = setInterval(() => {
+    refetchJobs();
+  }, hasActiveJobs ? 3000 : 10000); // 3s if active, 10s otherwise
+  
+  return () => clearInterval(interval);
+}, [refetchJobs, jobs]);
+```
+
+---
+
+#### **JobDetail.tsx** - Individual Job View
+- **Route**: `/tools/wype/jobs/:id`
+- **Purpose**: Detailed view of a single job
+- **Key Features**:
+  - Real-time status updates
+  - Video player
+  - Download button
+  - Upscaling section
+  - Error messages
+
+**Data Fetching**:
+```typescript
+const { data: job, refetch } = trpc.jobs.get.useQuery(
+  { id: id || "" },
+  { enabled: !!id && isAuthenticated }
+);
+
+// Auto-refresh if job is processing
+useEffect(() => {
+  if (job && (job.status === "queued" || job.status === "processing")) {
+    const interval = setInterval(() => {
+      refetch();
+    }, 3000);
+    return () => clearInterval(interval);
+  }
+}, [job, refetch]);
+```
+
+---
+
+### 2. Backend API (routers.ts)
+
+#### **jobs.create** - Create Watermark Removal Job
+
+**Input**:
+```typescript
+{
+  soraVideoUrl: string // Must match: https://sora.chatgpt.com/p/s_...
+}
+```
+
+**Process**:
+1. **Subscription Check**:
+   ```typescript
+   const user = await getUser(ctx.user.id);
+   const hasActiveSubscription = user?.subscriptionStatus === 'active';
+   ```
+
+2. **Credit Deduction** (if not subscriber):
+   ```typescript
+   if (!hasActiveSubscription) {
+     const currentCredits = await getUserCredits(ctx.user.id);
+     if (currentCredits < 1) {
+       throw new TRPCError({ message: "Insufficient credits" });
+     }
+     await deductCredits(ctx.user.id, 1);
+     creditsUsed = 1;
+   }
+   ```
+
+3. **Create Job Record**:
+   ```typescript
+   const jobId = generateId("job");
+   await createJob({
+     id: jobId,
+     userId: ctx.user.id,
+     soraVideoUrl: input.soraVideoUrl,
+     status: "queued",
+     keiStatus: "pending",
+     creditsUsed,
+   });
+   ```
+
+4. **Create Transaction** (if credits used):
+   ```typescript
+   await createTransaction({
+     id: generateId("txn"),
+     userId: ctx.user.id,
+     type: "usage",
+     amount: -1,
+     description: `Watermark removal for job ${jobId}`,
+     jobId,
+   });
+   ```
+
+5. **Queue Job**:
+   ```typescript
+   await addWatermarkRemovalJob({
+     jobId,
+     userId: ctx.user.id,
+     soraVideoUrl: input.soraVideoUrl,
+   });
+   ```
+
+**Output**:
+```typescript
+{ jobId: string, success: boolean }
+```
+
+---
+
+#### **jobs.list** - Get User's Jobs
+
+**Process**:
+```typescript
+const jobs = await getUserJobs(ctx.user.id);
+return jobs;
+```
+
+**Returns**: Array of job objects with:
+- `id`, `userId`, `soraVideoUrl`
+- `status`: "queued" | "processing" | "completed" | "failed"
+- `watermarkFreeUrl`: Direct CDN link to clean video
+- `createdAt`, `completedAt`
+- `creditsUsed`
+- Upscale info: `upscaleStatus`, `upscaledUrl`, `upscaleResolution`
+
+---
+
+#### **jobs.get** - Get Single Job
+
+**Input**:
+```typescript
+{ id: string }
+```
+
+**Process**:
+1. Fetch job from database
+2. Verify ownership (user must own job or be admin)
+3. Return job details
+
+---
+
+### 3. Job Queue System (queue.ts)
+
+**Technology**: BullMQ + Redis
+
+**Queue Configuration**:
+```typescript
+new Queue<WatermarkRemovalJobData>("watermark-removal", {
+  connection: redisClient,
+  defaultJobOptions: {
+    attempts: 3,                    // Retry up to 3 times
+    backoff: {
+      type: "exponential",
+      delay: 2000,                  // Start with 2s delay
+    },
+    removeOnComplete: {
+      age: 86400,                   // Keep for 24 hours
+      count: 1000,
+    },
+    removeOnFail: {
+      age: 604800,                  // Keep failed for 7 days
+    },
+  },
+});
+```
+
+**Job Data Structure**:
+```typescript
+interface WatermarkRemovalJobData {
+  jobId: string;      // Our internal job ID
+  userId: string;     // User who created the job
+  soraVideoUrl: string; // Original Sora URL
+}
+```
+
+**Adding Jobs**:
+```typescript
+await queue.add("remove-watermark", data, {
+  jobId: data.jobId, // Use our job ID as queue job ID
+});
+```
+
+---
+
+### 4. Worker Process (worker.ts)
+
+**Technology**: BullMQ Worker
+
+**Worker Configuration**:
+```typescript
+new Worker<WatermarkRemovalJobData>("watermark-removal", processWatermarkRemoval, {
+  connection: redisClient,
+  concurrency: 5,     // Process 5 jobs simultaneously
+  limiter: {
+    max: 10,          // Max 10 jobs
+    duration: 1000,   // per second
+  },
+});
+```
+
+**Processing Flow**:
+
+1. **Update Status to Processing**:
+   ```typescript
+   await updateJob(jobId, {
+     status: "processing",
+     keiStatus: "processing",
+   });
+   ```
+
+2. **Call Free API**:
+   ```typescript
+   const result = await removeSoraWatermarkFree(soraVideoUrl);
+   ```
+
+3. **Extract Clean Video URL**:
+   ```typescript
+   const watermarkFreeUrl = getBestQualityLink(result);
+   ```
+
+4. **Update Job as Completed**:
+   ```typescript
+   await updateJob(jobId, {
+     status: "completed",
+     keiStatus: "completed",
+     watermarkFreeUrl,
+     completedAt: new Date(),
+   });
+   ```
+
+5. **Handle Failures** (auto-refund):
+   ```typescript
+   await updateJob(jobId, {
+     status: "failed",
+     errorMessage: result.error,
+     completedAt: new Date(),
+   });
+   
+   // Refund credits
+   await addCredits(userId, 1);
+   await createTransaction({
+     type: "refund",
+     amount: 1,
+     description: `Refund for failed job ${jobId}`,
+   });
+   ```
+
+---
+
+### 5. Free CDN API (sora-free-api.ts)
+
+**The Core Magic** - This is what made WYPE work!
+
+#### How It Works
+
+Sora videos are stored on public CDN servers. The URLs follow a predictable pattern:
+
+**Original Sora URL**:
+```
+https://sora.chatgpt.com/p/s_68f1c920c90c819192336c8756f9aa62
+```
+
+**Extract Post ID**:
+```typescript
+const postIdMatch = soraVideoUrl.match(/\/p\/(s_[a-f0-9]+)/i);
+const postId = postIdMatch[1]; // "s_68f1c920c90c819192336c8756f9aa62"
+```
+
+**Construct CDN URLs**:
+```typescript
+const CDN_BASE = 'https://oscdn1.dyysy.com';
+
+const links = {
+  mp4: `${CDN_BASE}/MP4/${postId}.mp4`,           // ✅ CLEAN HD VIDEO (NO WATERMARK)
+  mp4_wm: `${CDN_BASE}/wm/${postId}.mp4`,         // Watermarked version
+  gif: `${CDN_BASE}/GIF/${postId}.gif`,           // GIF version
+  thumbnail: `${CDN_BASE}/THUMBNAIL/${postId}.webp`, // Thumbnail
+  md: `${CDN_BASE}/MD/${postId}.mp4`              // Medium quality
+};
+```
+
+**The Key**: The `/MP4/` endpoint contains the **clean, watermark-free HD video**!
+
+#### CDN Fallback System
+
+Multiple CDN servers are tried in order:
+```typescript
+const CDN_BASES = [
+  'https://oscdn1.dyysy.com',  // Primary
+  'https://cdn.dyysy.com',     // Backup 1
+  'https://oscdn2.dyysy.com',  // Backup 2
+  'https://oscdn.dyysy.com',   // Backup 3
+];
+
+// Try each CDN until one works
+for (const CDN_BASE of CDN_BASES) {
+  try {
+    const headResponse = await axios.head(testLinks.mp4, { timeout: 5000 });
+    if (headResponse.status === 200) {
+      workingCDN = CDN_BASE;
+      links = testLinks;
+      break;
+    }
+  } catch (error) {
+    continue; // Try next CDN
+  }
+}
+```
+
+#### Complete API Function
+
+```typescript
+async function removeSoraWatermarkFree(soraVideoUrl: string): Promise<SoraFreeRemovalResult> {
+  // 1. Validate Sora URL
+  if (!soraVideoUrl.includes('sora.chatgpt.com')) {
+    return { success: false, error: 'Not a valid Sora URL' };
+  }
+
+  // 2. Extract post ID
+  const postIdMatch = soraVideoUrl.match(/\/p\/(s_[a-f0-9]+)/i);
+  const postId = postIdMatch[1];
+
+  // 3. Try CDNs until one works
+  for (const CDN_BASE of CDN_BASES) {
+    const links = {
+      mp4: `${CDN_BASE}/MP4/${postId}.mp4`,
+      // ... other formats
+    };
+
+    // Test if CDN is available
+    const headResponse = await axios.head(links.mp4, { timeout: 5000 });
+    if (headResponse.status === 200) {
+      // Found working CDN!
+      return {
+        success: true,
+        data: {
+          original_input: soraVideoUrl,
+          post_id: postId,
+          links: links,
+        }
+      };
+    }
+  }
+
+  // All CDNs failed
+  return {
+    success: false,
+    error: 'All CDN servers are currently unavailable'
+  };
+}
+```
+
+---
+
+## Database Schema
+
+### Jobs Table
+
+```sql
+CREATE TABLE jobs (
+  id VARCHAR(255) PRIMARY KEY,
+  userId VARCHAR(255) NOT NULL,
+  soraVideoUrl TEXT NOT NULL,
+  status VARCHAR(50) NOT NULL,           -- queued, processing, completed, failed
+  keiStatus VARCHAR(50),                 -- Legacy field
+  watermarkFreeUrl TEXT,                 -- Direct CDN URL to clean video
+  creditsUsed INTEGER DEFAULT 0,
+  errorMessage TEXT,
+  createdAt TIMESTAMP DEFAULT NOW(),
+  completedAt TIMESTAMP,
+  
+  -- Upscaling fields
+  upscaleStatus VARCHAR(50) DEFAULT 'none',  -- none, pending, processing, completed, failed
+  upscaledUrl TEXT,
+  upscaleResolution VARCHAR(10),             -- 1080p or 4k
+  upscaleCreditsUsed INTEGER DEFAULT 0,
+  upscaleErrorMessage TEXT,
+  
+  FOREIGN KEY (userId) REFERENCES users(id)
+);
+```
+
+### Transactions Table
+
+```sql
+CREATE TABLE transactions (
+  id VARCHAR(255) PRIMARY KEY,
+  userId VARCHAR(255) NOT NULL,
+  type VARCHAR(50) NOT NULL,             -- usage, refund, purchase
+  amount INTEGER NOT NULL,               -- Positive for credits added, negative for used
+  description TEXT,
+  jobId VARCHAR(255),                    -- Link to job if applicable
+  createdAt TIMESTAMP DEFAULT NOW(),
+  
+  FOREIGN KEY (userId) REFERENCES users(id),
+  FOREIGN KEY (jobId) REFERENCES jobs(id)
+);
+```
+
+---
+
+## Data Flow Example
+
+### Complete Job Lifecycle
+
+**1. User Creates Job**
+```
+User Input: https://sora.chatgpt.com/p/s_68f1c920c90c819192336c8756f9aa62
+    ↓
+Frontend: jobs.create({ soraVideoUrl: "..." })
+    ↓
+Backend: Check credits (1 credit) or subscription (FREE)
+    ↓
+Backend: Deduct 1 credit (if not subscriber)
+    ↓
+Backend: Create job record in DB (status: "queued")
+    ↓
+Backend: Create transaction record (-1 credit)
+    ↓
+Backend: Add to BullMQ queue
+    ↓
+Response: { jobId: "job_1730859123456_abc123", success: true }
+```
+
+**2. Worker Processes Job**
+```
+BullMQ Worker picks up job
+    ↓
+Update DB: status = "processing"
+    ↓
+Call sora-free-api.ts
+    ↓
+Extract post ID: "s_68f1c920c90c819192336c8756f9aa62"
+    ↓
+Try CDN #1: https://oscdn1.dyysy.com/MP4/s_68f1c920c90c819192336c8756f9aa62.mp4
+    ↓
+HEAD request: 200 OK ✅
+    ↓
+Update DB:
+  - status = "completed"
+  - watermarkFreeUrl = "https://oscdn1.dyysy.com/MP4/s_68f1c920c90c819192336c8756f9aa62.mp4"
+  - completedAt = NOW()
+```
+
+**3. User Views Result**
+```
+Frontend auto-refresh (every 3s)
+    ↓
+jobs.list() returns updated job
+    ↓
+Job status: "completed"
+    ↓
+Display video player with watermarkFreeUrl
+    ↓
+User clicks "Download Clean Video"
+    ↓
+Browser downloads from CDN directly
+```
+
+---
+
+## Why It Stopped Working
+
+The WYPE service stopped working because:
+
+### **CDN Servers Became Unavailable**
+
+The free CDN servers (`oscdn1.dyysy.com`, `cdn.dyysy.com`, etc.) that hosted the watermark-free videos either:
+
+1. **Went offline** - Servers are no longer responding
+2. **Changed their URL structure** - The `/MP4/{postId}.mp4` pattern no longer works
+3. **Blocked access** - Implemented rate limiting or IP blocking
+4. **Removed content** - Stopped hosting Sora videos
+
+### **Current Error Flow**
+
+```
+Worker calls removeSoraWatermarkFree()
+    ↓
+Try CDN #1: https://oscdn1.dyysy.com/MP4/s_xxx.mp4
+    ↓
+HEAD request: TIMEOUT or 404 ❌
+    ↓
+Try CDN #2: https://cdn.dyysy.com/MP4/s_xxx.mp4
+    ↓
+HEAD request: TIMEOUT or 404 ❌
+    ↓
+Try CDN #3: https://oscdn2.dyysy.com/MP4/s_xxx.mp4
+    ↓
+HEAD request: TIMEOUT or 404 ❌
+    ↓
+Try CDN #4: https://oscdn.dyysy.com/MP4/s_xxx.mp4
+    ↓
+HEAD request: TIMEOUT or 404 ❌
+    ↓
+Return error: "All CDN servers are currently unavailable"
+    ↓
+Update job: status = "failed"
+    ↓
+Refund user's credit
+```
+
+---
+
+## Alternative Solutions (Not Currently Implemented)
+
+### 1. KEI.AI API (Commented Out)
+
+The codebase includes `kei-api.ts` which was a paid third-party service:
+
+```typescript
+// kei-api.ts
+const KEI_API_URL = "https://api.kie.ai/api/v1/jobs";
+const KEI_API_KEY = "71102ce3c15ba59b7d4878f19f7cb63f";
+
+async function createWatermarkRemovalTask(videoUrl: string) {
+  const response = await fetch(`${KEI_API_URL}/createTask`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${KEI_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model: "sora-watermark-remover",
+      input: { video_url: videoUrl },
+    }),
+  });
+  // Returns taskId, then polls for completion
+}
+```
+
+**Why not used**: Costs money per request, requires API subscription
+
+### 2. Direct Sora API Integration
+
+Could potentially integrate with OpenAI's Sora API directly if they provide watermark-free downloads for authenticated users.
+
+### 3. Find New CDN Servers
+
+Monitor for new CDN servers that host Sora videos and update the `CDN_BASES` array.
+
+---
+
+## Cost Structure
+
+### Watermark Removal
+- **Subscribers**: FREE (unlimited)
+- **Non-subscribers**: 1 credit per job
+
+### Upscaling (Additional)
+- **1080p**: 8 credits
+- **4K**: 20 credits
+
+### Refund Policy
+- Automatic refund if job fails
+- Credits returned immediately
+- Transaction record created
+
+---
+
+## Performance Metrics
+
+### Processing Speed
+- **Average**: 1-3 seconds (when CDNs working)
+- **Queue concurrency**: 5 jobs simultaneously
+- **Rate limit**: 10 jobs per second max
+
+### Auto-Refresh
+- **Active jobs**: Every 3 seconds
+- **Completed jobs**: Every 10 seconds
+
+### Data Retention
+- **Completed jobs**: 24 hours in queue
+- **Failed jobs**: 7 days in queue
+- **Database records**: Permanent (until manually deleted)
+
+---
+
+## Security Considerations
+
+### URL Validation
+```typescript
+z.string()
+  .url()
+  .refine(url => url.startsWith("https://sora.chatgpt.com/p/"), {
+    message: "URL must be a valid Sora 2 video link",
+  })
+```
+
+### Ownership Verification
+```typescript
+if (job.userId !== ctx.user.id && ctx.user.role !== "admin") {
+  throw new TRPCError({
+    code: "FORBIDDEN",
+    message: "You don't have permission to view this job",
+  });
+}
+```
+
+### Credit Protection
+- Credits deducted before job processing
+- Automatic refund on failure
+- Transaction logging for audit trail
+
+---
+
+## Conclusion
+
+WYPE was a clever system that exploited the public CDN structure of Sora videos to provide free watermark removal. The service worked by:
+
+1. Extracting the post ID from Sora URLs
+2. Constructing direct CDN URLs to watermark-free videos
+3. Testing multiple CDN servers for availability
+4. Returning the working CDN URL to users
+
+The system was **completely free** (no third-party API costs) and **extremely fast** (1-3 seconds), making it an attractive feature for users.
+
+**Current Status**: Disabled due to CDN unavailability. All input forms now show "WYPE IS TEMPORARILY UNAVAILABLE" message.
+
+**To Restore**: Would need to either:
+- Find new working CDN servers
+- Implement a paid API solution (KEI.AI or similar)
+- Develop a custom watermark removal algorithm
+- Partner with OpenAI for official Sora API access

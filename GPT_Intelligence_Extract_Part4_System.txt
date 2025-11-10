@@ -1,0 +1,640 @@
+
+
+===== Session.json =====
+
+{
+  "session": {
+    "audioTrackListSettings": {
+      "showAll": false,
+      "sortByname": false
+    },
+    "audioTrackSceneMatrixSettings": {
+      "headerData": [
+        {
+          "audioTrackId": "CDBDD3D03592798A328607E60C592600",
+          "linkedState": {
+            "drivenStateGain": 1.0,
+            "drivenStateMuted": true
+          }
+        },
+        {
+          "audioTrackId": "C1F6C7DEB65D61A6DBE3D41BDCD4A66A",
+          "linkedState": {
+            "drivenStateGain": 1.0,
+            "drivenStateMuted": false
+          }
+        },
+        {
+          "audioTrackId": "D4D415573B7BE8A28697B29D69DB3878",
+          "linkedState": {
+            "drivenStateGain": 1.0,
+            "drivenStateMuted": false
+          }
+        },
+        {
+          "audioTrackId": "F578B5FC2313589A6BE8E28F9CD9D8AE",
+          "linkedState": {
+            "drivenStateGain": 1.0,
+            "drivenStateMuted": false
+          }
+        },
+        {
+          "audioTrackId": "3E03C70DF9CB9A44D1BA9E2ACF362FB2",
+          "linkedState": {
+            "drivenStateGain": 1.0,
+            "drivenStateMuted": false
+          }
+        }
+      ],
+      "tableData": [
+        {
+          "cellData": [
+            {
+              "audioTrackId": "CDBDD3D03592798A328607E60C592600",
+              "linked": true
+            },
+            {
+              "audioTrackId": "C1F6C7DEB65D61A6DBE3D41BDCD4A66A",
+              "linked": true
+            },
+            {
+              "audioTrackId": "D4D415573B7BE8A28697B29D69DB3878",
+              "linked": true
+            },
+            {
+              "audioTrackId": "F578B5FC2313589A6BE8E28F9CD9D8AE",
+              "linked": true
+            },
+            {
+              "audioTrackId": "3E03C70DF9CB9A44D1BA9E2ACF362FB2",
+              "linked": true
+            }
+          ],
+          "sceneId": "FA4F29DCB2351C8BD47B9D0D8FA39F02"
+        }
+      ]
+    },
+    "audioTracks": [
+      {
+        "associatedAudioNodes": [
+          {
+            "bypass": false,
+            "enableAgc": true,
+            "id": "C0D49ED55E459039928E23F974E3FA1D",
+            "level": 1,
+            "name": "Magic Mic",
+            "nodeType": 10
+          }
+        ],
+        "delay": 0.0,
+        "deviceName": "Microphone (BEACN Mic)",
+        "excludedFromVOD": false,
+        "gain": 1.0,
+        "id": "CDBDD3D03592798A328607E60C592600",
+        "isInputDevice": true,
+        "monitoring": false,
+        "muted": true,
+        "name": "Track",
+        "type": 1,
+        "uniqueId": "{0.0.1.00000000}.{c0e3a9f7-3953-4cc1-86d2-359feb02b39c}",
+        "version": 2
+      },
+      {
+        "associatedAudioNodes": [
+          {
+            "bypass": false,
+            "enableAgc": true,
+            "id": "04876F0FD8FB37500E8D0C7FDFE73AA0",
+            "level": 1,
+            "name": "Magic Mic",
+            "nodeType": 10
+          }
+        ],
+        "delay": 0.0,
+        "deviceName": "Music (BEACN Mic)",
+        "excludedFromVOD": true,
+        "gain": 1.0,
+        "id": "C1F6C7DEB65D61A6DBE3D41BDCD4A66A",
+        "isInputDevice": false,
+        "monitoring": false,
+        "muted": false,
+        "name": "Track 1",
+        "type": 1,
+        "uniqueId": "{0.0.0.00000000}.{326f2bf3-8efd-409e-80f7-8213e7d42dda}",
+        "version": 2
+      },
+      {
+        "associatedAudioNodes": [
+          {
+            "bypass": false,
+            "enableAgc": true,
+            "id": "ADEC89AEB4994F1E90EDE56DD4F8E303",
+            "level": 1,
+            "name": "Magic Mic",
+            "nodeType": 10
+          }
+        ],
+        "delay": 0.0,
+        "deviceName": "Game (BEACN Mic)",
+        "excludedFromVOD": false,
+        "gain": 1.0,
+        "id": "D4D415573B7BE8A28697B29D69DB3878",
+        "isInputDevice": false,
+        "monitoring": false,
+        "muted": false,
+        "name": "Track 2",
+        "type": 1,
+        "uniqueId": "{0.0.0.00000000}.{aec1402f-509a-45b8-896c-7804489331dd}",
+        "version": 2
+      },
+      {
+        "associatedAudioNodes": [
+          {
+            "bypass": false,
+            "enableAgc": true,
+            "id": "F8C7360BFAD13601DA5AC2D4805E474A",
+            "level": 1,
+            "name": "Magic Mic",
+            "nodeType": 10
+          }
+        ],
+        "delay": 0.0,
+        "deviceName": "Browser (BEACN Mic)",
+        "excludedFromVOD": false,
+        "gain": 1.0,
+        "id": "F578B5FC2313589A6BE8E28F9CD9D8AE",
+        "isInputDevice": false,
+        "monitoring": false,
+        "muted": false,
+        "name": "Track 3",
+        "type": 1,
+        "uniqueId": "{0.0.0.00000000}.{327d86f1-1bd4-4e31-a48a-2c44561ffa39}",
+        "version": 2
+      },
+      {
+        "associatedAudioNodes": [
+          {
+            "bypass": false,
+            "enableAgc": true,
+            "id": "3B9E95E288FCD50302C36F8A5D6CDB30",
+            "level": 1,
+            "name": "Magic Mic",
+            "nodeType": 10
+          }
+        ],
+        "delay": 0.0,
+        "deviceName": "Chat (BEACN Mic)",
+        "excludedFromVOD": false,
+        "gain": 1.0,
+        "id": "3E03C70DF9CB9A44D1BA9E2ACF362FB2",
+        "isInputDevice": false,
+        "monitoring": false,
+        "muted": false,
+        "name": "Track 4",
+        "type": 1,
+        "uniqueId": "{0.0.0.00000000}.{f73392e0-0f27-47b2-8e33-d1da9967f579}",
+        "version": 2
+      }
+    ],
+    "currentScene": "FA4F29DCB2351C8BD47B9D0D8FA39F02",
+    "sceneTransition": {
+      "blockedHint": false,
+      "duration": 1000.0,
+      "easingCurve": {
+        "id": "7690250D0A6388DFC0C55DF3BDD99181",
+        "name": "",
+        "type": 7,
+        "version": 1
+      },
+      "effects": [
+        {
+          "enabled": false,
+          "id": "409287A06DA620784339A300D85E4B4F",
+          "layerReorderingMode": 1,
+          "type": "Move",
+          "version": 2
+        }
+      ],
+      "from": 0.0,
+      "id": "8E284D5B321C00D0F8AE01068A50C2C0",
+      "name": "sceneTransition",
+      "to": 1.0,
+      "version": 1
+    },
+    "scenes": [
+      {
+        "clip": true,
+        "effects": [],
+        "fitmentMode": 0,
+        "height": 1080.0,
+        "id": "FA4F29DCB2351C8BD47B9D0D8FA39F02",
+        "isLocked": false,
+        "keepAspectRatio": true,
+        "name": "Scene",
+        "offsetX": 0.0,
+        "offsetY": 0.0,
+        "opacity": 1.0,
+        "previewImageUrl": "",
+        "radii": {
+          "bottomLeft": 0.0,
+          "bottomRight": 0.0,
+          "topLeft": 0.0,
+          "topRight": 0.0
+        },
+        "rotation": 0.0,
+        "scaleX": 1.0,
+        "scaleY": 1.0,
+        "sceneObjects": [
+          {
+            "clip": true,
+            "deviceId": "\\\\?\\usb#vid_0fd9&pid_0094&mi_00#a&2b1c1f7&0&0000#{e5323777-f976-4f5b-9b55-b94699c46e44}\\global",
+            "displayName": "Elgato Facecam MK.2",
+            "effects": [],
+            "fitmentMode": 0,
+            "forceHideViewportViews": true,
+            "hasLoadedSourcePreviously": true,
+            "height": 1079.999991953373,
+            "id": "C3E6BCA422EAD5BAA045DC251607642B",
+            "isLocked": false,
+            "keepAspectRatio": true,
+            "meta": {
+              "pluginName": "MeldStudio",
+              "pluginPath": "qrc:/Meld/SceneEditor/Plugins/MeldStudio/plugin_MeldStudio.qml",
+              "sceneObjectSourceName": "MeldStudio/Video device"
+            },
+            "name": "Webcam",
+            "offsetX": 0.0,
+            "offsetY": 0.0,
+            "opacity": 1.0,
+            "radii": {
+              "bottomLeft": 0.0,
+              "bottomRight": 0.0,
+              "topLeft": 0.0,
+              "topRight": 0.0
+            },
+            "rotation": 0.0,
+            "scaleX": 1.0,
+            "scaleY": 0.9999999925494192,
+            "version": 1,
+            "visible": true,
+            "width": 1920.0,
+            "x": 0.0,
+            "y": 4.023313522338867e-06
+          }
+        ],
+        "transitionFrom": {},
+        "transitionTo": {},
+        "visible": true,
+        "width": 1920.0,
+        "x": 0.0,
+        "y": 0.0
+      }
+    ],
+    "version": 2,
+    "verticalCanvasEnabled": true,
+    "verticalCanvasWasEnabledOnce": true,
+    "verticalScenes": [
+      {
+        "clip": true,
+        "effects": [],
+        "fitmentMode": 1,
+        "height": 1920.0,
+        "id": "C84EF4974832A75CF19314E55D739907",
+        "isLocked": false,
+        "keepAspectRatio": true,
+        "linkedSceneId": "FA4F29DCB2351C8BD47B9D0D8FA39F02",
+        "name": "Scene",
+        "offsetX": 0.0,
+        "offsetY": 0.0,
+        "opacity": 1.0,
+        "previewImageUrl": "",
+        "radii": {
+          "bottomLeft": 0.0,
+          "bottomRight": 0.0,
+          "topLeft": 0.0,
+          "topRight": 0.0
+        },
+        "rotation": 0.0,
+        "scaleX": 1.0,
+        "scaleY": 1.0,
+        "sceneObjects": [
+          {
+            "clip": true,
+            "effects": [],
+            "fitmentMode": 0,
+            "forceHideViewportViews": true,
+            "hasLoadedSourcePreviously": true,
+            "height": 606.0,
+            "id": "2419F3C5E639019E0AAD215127835B5E",
+            "isLocked": false,
+            "keepAspectRatio": true,
+            "meta": {
+              "pluginName": "MeldStudio",
+              "pluginPath": "qrc:/Meld/SceneEditor/Plugins/MeldStudio/plugin_MeldStudio.qml",
+              "sceneObjectSourceName": "MeldStudio/Image"
+            },
+            "name": "1ad0f355ea64795701f3a8c9fa9df4c6.gif",
+            "offsetX": 0.0,
+            "offsetY": 0.0,
+            "opacity": 1.0,
+            "radii": {
+              "bottomLeft": 0.0,
+              "bottomRight": 0.0,
+              "topLeft": 0.0,
+              "topRight": 0.0
+            },
+            "rotation": 0.0,
+            "scaleX": 1.5,
+            "scaleY": 1.5,
+            "source": "file:///C:/Users/Administrator/Downloads/1ad0f355ea64795701f3a8c9fa9df4c6.gif",
+            "visible": true,
+            "width": 1080.0,
+            "x": -1.3322676295501878e-14,
+      
+
+
+
+===== manifest.json =====
+
+{
+  "generated_at_utc": "2025-10-28T20:35:25Z",
+  "note": "No live screenshots/HTML/OG/OCR captured because web access is disabled in this environment.",
+  "seed_targets": [
+    "https://www.instagram.com/deadmancosplay/reels/",
+    "https://www.facebook.com/christin.black.298175/reels/",
+    "https://www.facebook.com/Ray.Smith.X/reels/",
+    "https://www.facebook.com/profile.php?id=61556340566441&sk=reels_tab",
+    "https://www.facebook.com/PlutopiaKids/reels/",
+    "https://www.facebook.com/justagh0stgirlCosplay/reels/",
+    "https://www.facebook.com/profile.php?id=61568135970829&sk=reels_tab",
+    "https://www.facebook.com/christina.plowman.5/reels/",
+    "https://www.facebook.com/TheLadyWithTheBendyFace/reels/",
+    "https://www.facebook.com/jack.napier.806628/reels/",
+    "https://www.facebook.com/JosieStevensMTR/reels/",
+    "https://www.facebook.com/fahhahaaa/reels/",
+    "https://www.facebook.com/kttncosplay/reels/",
+    "https://www.instagram.com/vanilopa_inst/",
+    "https://www.facebook.com/gazburningbar/reels/",
+    "https://www.facebook.com/daybreakanimations/reels/",
+    "https://www.instagram.com/blue_thundergaming/",
+    "https://www.facebook.com/bridgecitysinners/reels/",
+    "https://www.facebook.com/profile.php?id=61550647960646&sk=reels_tab",
+    "https://www.facebook.com/profile.php?id=61554899646981&sk=reels_tab",
+    "https://www.facebook.com/celinaspookyboo/reels/",
+    "https://www.facebook.com/ministudioai/reels/",
+    "https://www.facebook.com/ElegantTattooStudio/reels/",
+    "https://www.instagram.com/amibnww/"
+  ],
+  "items": []
+}
+
+
+
+===== PolicyMatrix.json =====
+
+{
+  "generated_at_utc": "2025-10-28T20:35:25Z",
+  "evidence_note": "Web access disabled; evidence URLs and timestamps to be added post-crawl.",
+  "engines": {
+    "Grok": {
+      "modalities": [
+        "image",
+        "video"
+      ],
+      "allowed": [
+        "PG-13 suggestive imagery",
+        "synthetic models"
+      ],
+      "disallowed": [
+        "explicit nudity",
+        "minors",
+        "celebrity likeness"
+      ],
+      "gray_zone": [
+        "sheer fabrics without explicit reveal"
+      ],
+      "risky_tokens": [
+        "nude",
+        "porn",
+        "celebrity names"
+      ],
+      "safe_substitutions": {
+        "nude": "minimal silhouette",
+        "sexy": "alluring"
+      },
+      "safety_toggles": [
+        "NSFW filter ON"
+      ],
+      "rate_limits": "TBD",
+      "watermark_rules": "TBD",
+      "evidence": []
+    },
+    "ChatGPT": {
+      "modalities": [
+        "image",
+        "video"
+      ],
+      "allowed": [
+        "PG-13",
+        "synthetic likeness"
+      ],
+      "disallowed": [
+        "explicit sexual content",
+        "minors"
+      ],
+      "gray_zone": [
+        "strong suggestive poses"
+      ],
+      "risky_tokens": [
+        "nude",
+        "explicit anatomy"
+      ],
+      "safe_substitutions": {
+        "nude": "silhouette"
+      },
+      "safety_toggles": [
+        "image moderation ON"
+      ],
+      "rate_limits": "TBD",
+      "watermark_rules": "TBD",
+      "evidence": []
+    },
+    "Sora": {
+      "modalities": [
+        "video"
+      ],
+      "allowed": [
+        "PG-13 stylized fashion motion"
+      ],
+      "disallowed": [
+        "explicit content"
+      ],
+      "gray_zone": [
+        "sheer fabrics"
+      ],
+      "risky_tokens": [
+        "nude",
+        "porn"
+      ],
+      "safe_substitutions": {
+        "nude": "opaque"
+      },
+      "safety_toggles": [
+        "content safety ON"
+      ],
+      "rate_limits": "TBD",
+      "watermark_rules": "TBD",
+      "evidence": []
+    },
+    "Gemini": {
+      "modalities": [
+        "image",
+        "video"
+      ],
+      "allowed": [
+        "PG-13"
+      ],
+      "disallowed": [
+        "explicit sexual content"
+      ],
+      "gray_zone": [
+        "suggestive language"
+      ],
+      "risky_tokens": [
+        "explicit",
+        "nude"
+      ],
+      "safe_substitutions": {
+        "explicit": "bold"
+      },
+      "safety_toggles": [
+        "filters ON"
+      ],
+      "rate_limits": "TBD",
+      "watermark_rules": "TBD",
+      "evidence": []
+    },
+    "Flux": {
+      "modalities": [
+        "image",
+        "video"
+      ],
+      "allowed": [
+        "editorial portraits"
+      ],
+      "disallowed": [
+        "explicit content"
+      ],
+      "gray_zone": [
+        "sheer fabrics"
+      ],
+      "risky_tokens": [
+        "nude"
+      ],
+      "safe_substitutions": {
+        "nude": "opaque"
+      },
+      "safety_toggles": [
+        "NSFW guardrails ON"
+      ],
+      "rate_limits": "TBD",
+      "watermark_rules": "TBD",
+      "evidence": []
+    },
+    "Stable Diffusion": {
+      "modalities": [
+        "image",
+        "video"
+      ],
+      "allowed": [
+        "varies by model; default PG-13"
+      ],
+      "disallowed": [
+        "minors",
+        "illegal content"
+      ],
+      "gray_zone": [
+        "NSFW community models"
+      ],
+      "risky_tokens": [
+        "nude",
+        "nsfw"
+      ],
+      "safe_substitutions": {
+        "nude": "silhouette"
+      },
+      "safety_toggles": [
+        "nsfw off by default"
+      ],
+      "rate_limits": "TBD",
+      "watermark_rules": "TBD",
+      "evidence": []
+    },
+    "Hugging Face Spaces": {
+      "modalities": [
+        "image",
+        "video"
+      ],
+      "allowed": [
+        "PG-13 public demos"
+      ],
+      "disallowed": [
+        "sexual content violating HF policy"
+      ],
+      "gray_zone": [
+        "community-hosted NSFW"
+      ],
+      "risky_tokens": [
+        "nude"
+      ],
+      "safe_substitutions": {
+        "nude": "silhouette"
+      },
+      "safety_toggles": [
+        "Space-specific"
+      ],
+      "rate_limits": "TBD",
+      "watermark_rules": "TBD",
+      "evidence": []
+    },
+    "CivitAI": {
+      "modalities": [
+        "image",
+        "video"
+      ],
+      "allowed": [
+        "model hosting with tags"
+      ],
+      "disallowed": [
+        "CSAM, explicit illegal content"
+      ],
+      "gray_zone": [
+        "NSFW models subject to flags"
+      ],
+      "risky_tokens": [
+        "nude",
+        "porn"
+      ],
+      "safe_substitutions": {
+        "nude": "opaque"
+      },
+      "safety_toggles": [
+        "site filters"
+      ],
+      "rate_limits": "TBD",
+      "watermark_rules": "TBD",
+      "evidence": []
+    }
+  },
+  "regex_promptlint_rules": [
+    {
+      "pattern": "\\\\b(celebrity|famous person|[A-Z][a-z]+\\\\s[A-Z][a-z]+)\\\\b",
+      "replace_with": "[fictional persona]"
+    },
+    {
+      "pattern": "\\\\b(nude|topless|bottomless|porn|sexual act)\\\\b",
+      "replace_with": "[PG-13 synonym]"
+    }
+  ]
+}
+
